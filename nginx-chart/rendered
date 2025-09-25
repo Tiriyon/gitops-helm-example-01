@@ -1,0 +1,73 @@
+---
+# Source: nginx-chart/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: my-nginx-nginx-chart
+  labels:
+    helm.sh/chart: nginx-chart-0.1.0
+    app.kubernetes.io/name: nginx-chart
+    app.kubernetes.io/instance: my-nginx
+    app.kubernetes.io/version: "1.25.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+  - port: 80
+    targetPort: http
+    protocol: TCP
+    name: http
+  selector:
+    app.kubernetes.io/name: nginx-chart
+    app.kubernetes.io/instance: my-nginx
+---
+# Source: nginx-chart/templates/deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: my-nginx-nginx-chart
+  labels:
+    helm.sh/chart: nginx-chart-0.1.0
+    app.kubernetes.io/name: nginx-chart
+    app.kubernetes.io/instance: my-nginx
+    app.kubernetes.io/version: "1.25.3"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nginx-chart
+      app.kubernetes.io/instance: my-nginx
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nginx-chart
+        app.kubernetes.io/instance: my-nginx
+    spec:
+      containers:
+      - name: nginx-chart
+        image: "nginx:1.25.3-alpine"
+        imagePullPolicy: IfNotPresent
+        ports:
+        - name: http
+          containerPort: 80
+          protocol: TCP
+        livenessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          httpGet:
+            path: /
+            port: http
+          initialDelaySeconds: 5
+          periodSeconds: 5
+        resources:
+          limits:
+            cpu: 100m
+            memory: 128Mi
+          requests:
+            cpu: 100m
+            memory: 128Mi
